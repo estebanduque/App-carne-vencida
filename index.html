@@ -135,6 +135,8 @@
     .gym-cal-dia { min-height: 52px; border-radius: 9px; background: rgba(255,255,255,0.03); display: flex; flex-direction: column; align-items: center; padding: 4px 1px; gap: 2px; border: 1px solid transparent; font-family: inherit; color: rgba(255,255,255,0.45); }
     .gym-cal-dia.vacio { background: none; }
     .gym-cal-dia.futuro { opacity: 0.35; }
+    .gym-cal-dia.otro-mes { opacity: 0.4; }
+    .gym-cal-dia.otro-mes.futuro { opacity: 0.2; }
     .gym-cal-dia.hoy { border-color: rgba(255,255,255,0.45); }
     .gym-cal-dia.entreno { background: rgba(224,90,20,0.22); border-color: rgba(224,90,20,0.5); color: #fff; cursor: pointer; }
     .gym-cal-dia.entreno.hoy { border-color: #fff; }
@@ -2031,17 +2033,24 @@ function renderCalendarioGym(){
   const diasMes = new Date(anio, mes + 1, 0).getDate();
   const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // lunes = 0
   let celdas = ['L','M','X','J','V','S','D'].map(d=>`<div class="gym-cal-dow">${d}</div>`).join('');
-  for(let i=0;i<offset;i++) celdas += '<div class="gym-cal-dia vacio"></div>';
+  // Las semanas se completan con los ultimos dias del mes anterior y los primeros del
+  // siguiente (atenuados), para que la primera y la ultima fila no queden con huecos.
+  const totalCeldas = Math.ceil((offset + diasMes) / 7) * 7;
   let entrenados = 0, ejercicios = 0;
-  for(let d=1; d<=diasMes; d++){
-    const f = anio+'-'+String(mes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  for(let k=0; k<totalCeldas; k++){
+    const fd = new Date(anio, mes, 1 - offset + k);
+    const d = fd.getDate();
+    const f = fechaLocal(fd);
+    const delMes = fd.getMonth() === mes;
     const exs = porDia[f];
     const clases = ['gym-cal-dia'];
+    if(!delMes) clases.push('otro-mes');
     if(f === hoy) clases.push('hoy');
     if(f > hoy) clases.push('futuro');
     let iconos = '';
     if(exs){
-      clases.push('entreno'); entrenados++; ejercicios += exs.length;
+      clases.push('entreno');
+      if(delMes){ entrenados++; ejercicios += exs.length; }
       const unicos = [...new Set(exs.map(e=>GYM_ICONS[e.grupo] || '⚡'))];
       iconos = unicos.slice(0,3).join('') + (unicos.length > 3 ? '+' : '');
     }
