@@ -123,6 +123,25 @@
     .mes-body .group-card { margin: 8px 0 0 12px; }
 
     .gym-add-row { padding: 10px 16px 4px; }
+    /* Vista de sesiones: lista o calendario semanal (lunes a domingo) */
+    .gym-vista { margin: 0 16px 10px; }
+    .gym-cal { margin: 0 16px 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 10px 10px; }
+    .gym-cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .gym-cal-nav button { width: 34px; height: 34px; border-radius: 10px; border: none; background: rgba(255,255,255,0.08); color: #fff; font-size: 18px; font-family: inherit; cursor: pointer; }
+    .gym-cal-nav button:disabled { opacity: 0.25; cursor: default; }
+    .gym-cal-mes { font-size: 14px; font-weight: 700; color: #fff; }
+    .gym-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .gym-cal-dow { font-size: 10px; font-weight: 600; text-align: center; color: rgba(255,255,255,0.4); padding-bottom: 2px; text-transform: uppercase; }
+    .gym-cal-dia { min-height: 52px; border-radius: 9px; background: rgba(255,255,255,0.03); display: flex; flex-direction: column; align-items: center; padding: 4px 1px; gap: 2px; border: 1px solid transparent; font-family: inherit; color: rgba(255,255,255,0.45); }
+    .gym-cal-dia.vacio { background: none; }
+    .gym-cal-dia.futuro { opacity: 0.35; }
+    .gym-cal-dia.hoy { border-color: rgba(255,255,255,0.45); }
+    .gym-cal-dia.entreno { background: rgba(224,90,20,0.22); border-color: rgba(224,90,20,0.5); color: #fff; cursor: pointer; }
+    .gym-cal-dia.entreno.hoy { border-color: #fff; }
+    .gym-cal-dia.entreno:active { background: rgba(224,90,20,0.38); }
+    .gym-cal-num { font-size: 12px; font-weight: 600; line-height: 1; }
+    .gym-cal-ico { font-size: 13px; line-height: 1.15; text-align: center; word-break: break-all; }
+    .gym-cal-pie { font-size: 11px; text-align: center; color: rgba(255,255,255,0.45); margin-top: 10px; }
     .gym-add-full { display: flex; align-items: center; justify-content: center; gap: 8px; background: #E05A14; border: none; border-radius: 14px; padding: 14px; cursor: pointer; font-size: 14px; color: #fff; font-weight: 600; font-family: inherit; width: 100%; }
     .gym-add-full:active { background: #B8440D; }
 
@@ -801,8 +820,15 @@
           <div style="font-size:10px;color:rgba(255,255,255,0.35);margin-top:8px;">Se registra en Mi Tiempo → Deporte</div>
         </div>
         <p class="inner-title">Últimas sesiones</p>
-        <div id="gym-groups-list"></div>
-        <button id="gym-ver-mas-btn" onclick="toggleVerMasGym()" style="display:none;width:100%;margin-top:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:11px;font-size:13px;color:rgba(255,255,255,0.6);font-family:inherit;cursor:pointer;">Ver todas las sesiones</button>
+        <div class="gym-modo gym-vista">
+          <button type="button" id="gym-vista-lista" class="on" onclick="setVistaGym('lista')">☰ Lista</button>
+          <button type="button" id="gym-vista-cal" onclick="setVistaGym('cal')">📅 Calendario</button>
+        </div>
+        <div id="gym-vista-lista-box">
+          <div id="gym-groups-list"></div>
+          <button id="gym-ver-mas-btn" onclick="toggleVerMasGym()" style="display:none;width:100%;margin-top:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:11px;font-size:13px;color:rgba(255,255,255,0.6);font-family:inherit;cursor:pointer;">Ver todas las sesiones</button>
+        </div>
+        <div class="gym-cal" id="gym-calendario" style="display:none;"></div>
         <p class="inner-title">Progreso por ejercicio</p>
         <div class="gym-prog" id="gym-progreso"></div>
         <div class="gym-add-row">
@@ -1313,6 +1339,18 @@
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
       <button class="btn-save-orange" onclick="saveGym()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalle de un dia del calendario del gym -->
+<div class="modal-overlay" id="gym-day-modal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="gym-day-modal-title"></h2>
+    <div id="gym-day-modal-body"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1954,6 +1992,78 @@ function toggleVerMasGym() {
   renderGym();
 }
 
+// ---- Calendario del gym: cuadricula de lunes a domingo, un mes a la vez ----
+// Cada dia entrenado se pinta en naranja con los iconos de los grupos que se hicieron
+// (sin repetir: Biceps y Triceps comparten 💪). Tocar el dia abre el detalle.
+let vistaGym = (()=>{ try { return localStorage.getItem('gym_vista') === 'cal' ? 'cal' : 'lista'; } catch(e){ return 'lista'; } })();
+let gymCalMes = (()=>{ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+function setVistaGym(v){
+  vistaGym = v === 'cal' ? 'cal' : 'lista';
+  try { localStorage.setItem('gym_vista', vistaGym); } catch(e){}
+  renderCalendarioGym();
+}
+function moverMesGym(delta){
+  gymCalMes = new Date(gymCalMes.getFullYear(), gymCalMes.getMonth() + delta, 1);
+  renderCalendarioGym();
+}
+function renderCalendarioGym(){
+  const box = document.getElementById('gym-calendario');
+  const listaBox = document.getElementById('gym-vista-lista-box');
+  const bL = document.getElementById('gym-vista-lista'), bC = document.getElementById('gym-vista-cal');
+  if(!box || !listaBox) return;
+  const enCal = vistaGym === 'cal';
+  box.style.display = enCal ? '' : 'none';
+  listaBox.style.display = enCal ? 'none' : '';
+  if(bL) bL.classList.toggle('on', !enCal);
+  if(bC) bC.classList.toggle('on', enCal);
+  if(!enCal) return;
+
+  const porDia = {};
+  gymItems.forEach(i=>{
+    const f = diaLocalDe(i.created_at);
+    if(f){ (porDia[f] = porDia[f] || []).push(i); }
+  });
+  const anio = gymCalMes.getFullYear(), mes = gymCalMes.getMonth();
+  const hoy = fechaLocal();
+  const hoyD = new Date();
+  const esMesActual = anio === hoyD.getFullYear() && mes === hoyD.getMonth();
+  const enFuturo = new Date(anio, mes, 1) > new Date(hoyD.getFullYear(), hoyD.getMonth(), 1);
+  const diasMes = new Date(anio, mes + 1, 0).getDate();
+  const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // lunes = 0
+  let celdas = ['L','M','X','J','V','S','D'].map(d=>`<div class="gym-cal-dow">${d}</div>`).join('');
+  for(let i=0;i<offset;i++) celdas += '<div class="gym-cal-dia vacio"></div>';
+  let entrenados = 0, ejercicios = 0;
+  for(let d=1; d<=diasMes; d++){
+    const f = anio+'-'+String(mes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const exs = porDia[f];
+    const clases = ['gym-cal-dia'];
+    if(f === hoy) clases.push('hoy');
+    if(f > hoy) clases.push('futuro');
+    let iconos = '';
+    if(exs){
+      clases.push('entreno'); entrenados++; ejercicios += exs.length;
+      const unicos = [...new Set(exs.map(e=>GYM_ICONS[e.grupo] || '⚡'))];
+      iconos = unicos.slice(0,3).join('') + (unicos.length > 3 ? '+' : '');
+    }
+    celdas += exs
+      ? `<button type="button" class="${clases.join(' ')}" onclick="openGymDayModal('${f}')"><span class="gym-cal-num">${d}</span><span class="gym-cal-ico">${iconos}</span></button>`
+      : `<div class="${clases.join(' ')}"><span class="gym-cal-num">${d}</span></div>`;
+  }
+  const mesTxt = new Date(anio, mes, 1).toLocaleDateString('es-MX', {month:'long'});
+  const nombreMes = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' ' + anio;
+  const pie = entrenados
+    ? `${entrenados} día${entrenados>1?'s':''} entrenado${entrenados>1?'s':''} · ${ejercicios} ejercicio${ejercicios>1?'s':''}`
+    : 'Sin entrenos este mes';
+  box.innerHTML = `
+    <div class="gym-cal-nav">
+      <button type="button" onclick="moverMesGym(-1)" aria-label="Mes anterior">‹</button>
+      <div class="gym-cal-mes">${nombreMes}</div>
+      <button type="button" onclick="moverMesGym(1)" aria-label="Mes siguiente"${esMesActual||enFuturo?' disabled':''}>›</button>
+    </div>
+    <div class="gym-cal-grid">${celdas}</div>
+    <div class="gym-cal-pie">${pie}</div>`;
+}
+
 function toggleMes(m){if(openMeses.has(m))openMeses.delete(m);else openMeses.add(m);renderGym();}
 
 function renderGym(){
@@ -1961,6 +2071,7 @@ function renderGym(){
   // ejercicios cargados, y el resumen tiene que verse igual.
   renderEjercicioResumen();
   renderProgresoFuerza();
+  renderCalendarioGym();
   // Contador días sin ir - móvil
   const hoyM = new Date(); hoyM.setHours(0,0,0,0);
   const diasNumM = document.getElementById('gym-dias-num-mobile');
@@ -3499,7 +3610,7 @@ function openGymDayModal(fecha) {
   });
   const exs = diasMap[fecha] || [];
   const titulo = new Date(fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('gym-day-modal-title').textContent = titulo;
+  document.getElementById('gym-day-modal-title').textContent = titulo.charAt(0).toUpperCase() + titulo.slice(1);
   document.getElementById('gym-day-modal-body').innerHTML = exs.map(ex=>`
     <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:10px;">
       <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">${GYM_ICONS[ex.grupo]||'⚡'}</div>
@@ -3507,13 +3618,13 @@ function openGymDayModal(fecha) {
         <div style="font-size:14px;font-weight:500;color:#fff;">${ex.maquina}</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.5);">${ex.grupo==='Cardio'?ex.tiempo+' min':detalleFuerzaGym(ex, true)+(ex.peso?' · '+ex.peso+'kg':'')}</div>
       </div>
+      <button class="edit-btn" style="margin-left:auto;" onclick="closeGymDayModal();editarGym(${ex.id})" title="Editar">✏️</button>
     </div>`).join('');
-  const modal = document.getElementById('gym-day-modal');
-  modal.style.display = 'flex';
+  document.getElementById('gym-day-modal').classList.add('open');
 }
 
 function closeGymDayModal() {
-  document.getElementById('gym-day-modal').style.display = 'none';
+  document.getElementById('gym-day-modal').classList.remove('open');
 }
 
 // ===================== MI ESTUDIO (por temas) =====================
