@@ -143,6 +143,10 @@
     .gym-cal-dia.entreno:active { background: rgba(224,90,20,0.38); }
     .gym-cal-num { font-size: 12px; font-weight: 600; line-height: 1; }
     .gym-cal-ico { font-size: 13px; line-height: 1.15; text-align: center; word-break: break-all; }
+    .gym-cal-modo { margin-bottom: 10px; }
+    .gym-cal-modo button { padding: 6px; font-size: 12px; }
+    .gym-cal-nav { min-height: 34px; }
+    .gym-cal-rango { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
     .gym-cal-pie { font-size: 11px; text-align: center; color: rgba(255,255,255,0.45); margin-top: 10px; }
     .gym-add-full { display: flex; align-items: center; justify-content: center; gap: 8px; background: #E05A14; border: none; border-radius: 14px; padding: 14px; cursor: pointer; font-size: 14px; color: #fff; font-weight: 600; font-family: inherit; width: 100%; }
     .gym-add-full:active { background: #B8440D; }
@@ -2008,6 +2012,14 @@ function moverMesGym(delta){
   gymCalMes = new Date(gymCalMes.getFullYear(), gymCalMes.getMonth() + delta, 1);
   renderCalendarioGym();
 }
+// Dos formas de ver el calendario: el mes (con una semana extra a cada lado) o los
+// ultimos 35 dias, que son las 5 semanas que terminan el domingo de la semana actual.
+let gymCalModo = (()=>{ try { return localStorage.getItem('gym_cal_modo') === '35' ? '35' : 'mes'; } catch(e){ return 'mes'; } })();
+function setModoCalGym(m){
+  gymCalModo = m === '35' ? '35' : 'mes';
+  try { localStorage.setItem('gym_cal_modo', gymCalModo); } catch(e){}
+  renderCalendarioGym();
+}
 function renderCalendarioGym(){
   const box = document.getElementById('gym-calendario');
   const listaBox = document.getElementById('gym-vista-lista-box');
@@ -2025,34 +2037,60 @@ function renderCalendarioGym(){
     const f = diaLocalDe(i.created_at);
     if(f){ (porDia[f] = porDia[f] || []).push(i); }
   });
-  const anio = gymCalMes.getFullYear(), mes = gymCalMes.getMonth();
   const hoy = fechaLocal();
   const hoyD = new Date();
-  const esMesActual = anio === hoyD.getFullYear() && mes === hoyD.getMonth();
-  const enFuturo = new Date(anio, mes, 1) > new Date(hoyD.getFullYear(), hoyD.getMonth(), 1);
-  const diasMes = new Date(anio, mes + 1, 0).getDate();
-  const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // lunes = 0
+  const es35 = gymCalModo === '35';
+
+  // primerDia: lunes de la primera fila; total: celdas; cuenta(fd): si el dia entra en el pie
+  let primerDia, total, cuenta, atenuar, titulo, navHtml;
+  if(es35){
+    const lunesActual = new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate() - (hoyD.getDay() + 6) % 7);
+    primerDia = new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 28);
+    total = 35;
+    cuenta = () => true;
+    atenuar = () => false;
+    const ultimo = new Date(primerDia.getFullYear(), primerDia.getMonth(), primerDia.getDate() + 34);
+    const corto = d => d.toLocaleDateString('es-MX', {day:'numeric', month:'short'}).replace('.', '');
+    titulo = 'Últimos 35 días';
+    navHtml = `<div style="text-align:center;flex:1;"><div class="gym-cal-mes">${titulo}</div><div class="gym-cal-rango">${corto(primerDia)} – ${corto(ultimo)}</div></div>`;
+  } else {
+    const anio = gymCalMes.getFullYear(), mes = gymCalMes.getMonth();
+    const esMesActual = anio === hoyD.getFullYear() && mes === hoyD.getMonth();
+    const enFuturo = new Date(anio, mes, 1) > new Date(hoyD.getFullYear(), hoyD.getMonth(), 1);
+    const diasMes = new Date(anio, mes + 1, 0).getDate();
+    const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // lunes = 0
+    // Las semanas se completan con dias del mes anterior y del siguiente (atenuados), y
+    // ademas se agrega una semana entera antes y otra despues, para ver como venia el
+    // mes anterior y como arranca el siguiente.
+    primerDia = new Date(anio, mes, 1 - offset - 7);
+    total = Math.ceil((offset + diasMes) / 7) * 7 + 14;
+    cuenta = fd => fd.getMonth() === mes;
+    atenuar = fd => fd.getMonth() !== mes;
+    const mesTxt = new Date(anio, mes, 1).toLocaleDateString('es-MX', {month:'long'});
+    titulo = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' ' + anio;
+    navHtml = `<button type="button" onclick="moverMesGym(-1)" aria-label="Mes anterior">‹</button>
+      <div class="gym-cal-mes">${titulo}</div>
+      <button type="button" onclick="moverMesGym(1)" aria-label="Mes siguiente"${esMesActual||enFuturo?' disabled':''}>›</button>`;
+  }
+
   let celdas = ['L','M','X','J','V','S','D'].map(d=>`<div class="gym-cal-dow">${d}</div>`).join('');
-  // Las semanas se completan con dias del mes anterior y del siguiente (atenuados), y
-  // ademas se agrega una semana entera antes y otra despues, para ver como venia el
-  // mes anterior y como arranca el siguiente.
-  const inicio = offset + 7;
-  const totalCeldas = Math.ceil((offset + diasMes) / 7) * 7 + 14;
   let entrenados = 0, ejercicios = 0;
-  for(let k=0; k<totalCeldas; k++){
-    const fd = new Date(anio, mes, 1 - inicio + k);
-    const d = fd.getDate();
+  for(let k=0; k<total; k++){
+    const fd = new Date(primerDia.getFullYear(), primerDia.getMonth(), primerDia.getDate() + k);
     const f = fechaLocal(fd);
-    const delMes = fd.getMonth() === mes;
+    // En la vista de 35 dias se cruzan meses: el dia 1 lleva el mes para ubicarse.
+    const d = es35 && fd.getDate() === 1
+      ? '1 ' + fd.toLocaleDateString('es-MX', {month:'short'}).replace('.', '')
+      : fd.getDate();
     const exs = porDia[f];
     const clases = ['gym-cal-dia'];
-    if(!delMes) clases.push('otro-mes');
+    if(atenuar(fd)) clases.push('otro-mes');
     if(f === hoy) clases.push('hoy');
     if(f > hoy) clases.push('futuro');
     let iconos = '';
     if(exs){
       clases.push('entreno');
-      if(delMes){ entrenados++; ejercicios += exs.length; }
+      if(cuenta(fd)){ entrenados++; ejercicios += exs.length; }
       const unicos = [...new Set(exs.map(e=>GYM_ICONS[e.grupo] || '⚡'))];
       iconos = unicos.slice(0,3).join('') + (unicos.length > 3 ? '+' : '');
     }
@@ -2060,17 +2098,15 @@ function renderCalendarioGym(){
       ? `<button type="button" class="${clases.join(' ')}" onclick="openGymDayModal('${f}')"><span class="gym-cal-num">${d}</span><span class="gym-cal-ico">${iconos}</span></button>`
       : `<div class="${clases.join(' ')}"><span class="gym-cal-num">${d}</span></div>`;
   }
-  const mesTxt = new Date(anio, mes, 1).toLocaleDateString('es-MX', {month:'long'});
-  const nombreMes = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' ' + anio;
   const pie = entrenados
     ? `${entrenados} día${entrenados>1?'s':''} entrenado${entrenados>1?'s':''} · ${ejercicios} ejercicio${ejercicios>1?'s':''}`
-    : 'Sin entrenos este mes';
+    : (es35 ? 'Sin entrenos en estos 35 días' : 'Sin entrenos este mes');
   box.innerHTML = `
-    <div class="gym-cal-nav">
-      <button type="button" onclick="moverMesGym(-1)" aria-label="Mes anterior">‹</button>
-      <div class="gym-cal-mes">${nombreMes}</div>
-      <button type="button" onclick="moverMesGym(1)" aria-label="Mes siguiente"${esMesActual||enFuturo?' disabled':''}>›</button>
+    <div class="gym-modo gym-cal-modo">
+      <button type="button" class="${es35?'':'on'}" onclick="setModoCalGym('mes')">Mes</button>
+      <button type="button" class="${es35?'on':''}" onclick="setModoCalGym('35')">Últimos 35 días</button>
     </div>
+    <div class="gym-cal-nav">${navHtml}</div>
     <div class="gym-cal-grid">${celdas}</div>
     <div class="gym-cal-pie">${pie}</div>`;
 }
