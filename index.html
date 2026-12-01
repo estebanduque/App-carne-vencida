@@ -2033,12 +2033,14 @@ function renderCalendarioGym(){
   const diasMes = new Date(anio, mes + 1, 0).getDate();
   const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // lunes = 0
   let celdas = ['L','M','X','J','V','S','D'].map(d=>`<div class="gym-cal-dow">${d}</div>`).join('');
-  // Las semanas se completan con los ultimos dias del mes anterior y los primeros del
-  // siguiente (atenuados), para que la primera y la ultima fila no queden con huecos.
-  const totalCeldas = Math.ceil((offset + diasMes) / 7) * 7;
+  // Las semanas se completan con dias del mes anterior y del siguiente (atenuados), y
+  // ademas se agrega una semana entera antes y otra despues, para ver como venia el
+  // mes anterior y como arranca el siguiente.
+  const inicio = offset + 7;
+  const totalCeldas = Math.ceil((offset + diasMes) / 7) * 7 + 14;
   let entrenados = 0, ejercicios = 0;
   for(let k=0; k<totalCeldas; k++){
-    const fd = new Date(anio, mes, 1 - offset + k);
+    const fd = new Date(anio, mes, 1 - inicio + k);
     const d = fd.getDate();
     const f = fechaLocal(fd);
     const delMes = fd.getMonth() === mes;
