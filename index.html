@@ -1334,7 +1334,7 @@
     <div class="modal-handle"></div>
     <h2>💪 Nuevo ejercicio</h2>
     <div class="form-row"><label>Grupo muscular</label>
-      <select id="g-grupo" onchange="toggleCamposGym(this.value)"><option>Pecho</option><option>Espalda</option><option>Piernas</option><option>Hombros</option><option>Bíceps</option><option>Tríceps</option><option>Abdomen</option><option>Glúteos</option><option>Cardio</option><option>Otro</option></select>
+      <select id="g-grupo" onchange="toggleCamposGym(this.value)"><option>Pecho</option><option>Espalda</option><option>Piernas</option><option>Hombros</option><option>Bíceps</option><option>Tríceps</option><option>Abdomen</option><option>Glúteos</option><option>Cardio</option><option>Yoga</option><option>Otro</option></select>
     </div>
     <div id="g-campos-fuerza">
       <div class="form-row"><label>Máquina / Ejercicio</label><input type="text" id="g-maquina" placeholder="Ej: Press banca, Polea alta…" oninput="sugerirModoGym(this.value)"></div>
@@ -1352,6 +1352,10 @@
       <div class="form-row"><label>Actividad</label><input type="text" id="g-actividad" placeholder="Ej: Correr, Bicicleta, Elíptica…"></div>
       <div class="form-row"><label>Tiempo (minutos)</label><input type="number" id="g-tiempo" placeholder="30" min="1"></div>
       <div class="form-row"><label>Distancia (km, opcional)</label><input type="number" id="g-distancia" placeholder="5" min="0" step="0.1"></div>
+    </div>
+    <div id="g-campos-yoga" style="display:none;">
+      <div class="form-row"><label>Tipo de yoga (opcional)</label><input type="text" id="g-yoga-tipo" placeholder="Ej: Hatha, Vinyasa, Yin…"></div>
+      <div class="form-row"><label>Minutos de la sesión</label><input type="number" id="g-yoga-min" placeholder="60" min="1"></div>
     </div>
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
@@ -1598,7 +1602,15 @@ const EMOJIS = {
 function opcionesTipoHTML(){
   return Object.keys(EMOJIS).map(t=>`<option>${t}</option>`).join('');
 }
-const GYM_ICONS = {'Pecho':'🫁','Espalda':'🔙','Piernas':'🦵','Hombros':'🏋️','Bíceps':'💪','Tríceps':'💪','Abdomen':'🎯','Glúteos':'🍑','Cardio':'🏃','Otro':'⚡'};
+const GYM_ICONS = {'Pecho':'🫁','Espalda':'🔙','Piernas':'🦵','Hombros':'🏋️','Bíceps':'💪','Tríceps':'💪','Abdomen':'🎯','Glúteos':'🍑','Cardio':'🏃','Yoga':'🧘','Otro':'⚡'};
+// Cardio y Yoga se miden en minutos de sesion: sin series, reps ni peso.
+function esPorMinutosGym(grupo){ return grupo === 'Cardio' || grupo === 'Yoga'; }
+const MET_YOGA = 2.5;   // hatha / yoga general (Compendium of Physical Activities)
+function kcalEstGym(grupo, actividad, minutos){
+  if(grupo === 'Yoga') return kcalPorMet(MET_YOGA, minutos);
+  if(grupo === 'Cardio') return kcalPorMet(metDeActividad(actividad), minutos);
+  return null;
+}
 
 let items = [];
 let gymItems = [];
@@ -1694,7 +1706,7 @@ function filaGym(item){
 }
 // Un isometrico (la plancha) no tiene repeticiones: se aguanta. Esa fila guarda los
 // segundos de cada serie en 'segundos' y deja 'reps' vacio.
-function esPorTiempoGym(ex){ return ex && ex.grupo !== 'Cardio' && ex.segundos != null; }
+function esPorTiempoGym(ex){ return ex && !esPorMinutosGym(ex.grupo) && ex.segundos != null; }
 function fmtSegundosGym(s){
   s = Math.round(Number(s) || 0);
   return s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min' : s + ' s';
@@ -2234,7 +2246,7 @@ function iconoDiaGym(exs){
     if(!icono) return;
     if(!porIcono[icono]) porIcono[icono] = { cuenta:0, volumen:0 };
     porIcono[icono].cuenta++;
-    porIcono[icono].volumen += e.grupo==='Cardio' ? (parseInt(e.tiempo)||0) : (parseInt(e.series)||0);
+    porIcono[icono].volumen += esPorMinutosGym(e.grupo) ? (parseInt(e.tiempo)||0) : (parseInt(e.series)||0);
   });
   const iconos = Object.keys(porIcono);
   if(!iconos.length) return GYM_ICONO_DIA;
@@ -2245,12 +2257,14 @@ function iconoDiaGym(exs){
 }
 function renderCardDia(fecha, exs){
   const isOpen=openGroups.has(fecha);
-  const totalSeries=exs.filter(e=>e.grupo!=='Cardio').reduce((a,e)=>a+parseInt(e.series||0),0);
+  const totalSeries=exs.filter(e=>!esPorMinutosGym(e.grupo)).reduce((a,e)=>a+parseInt(e.series||0),0);
   const tiempoCardio=exs.filter(e=>e.grupo==='Cardio').reduce((a,e)=>a+parseInt(e.tiempo||0),0);
+  const tiempoYoga=exs.filter(e=>e.grupo==='Yoga').reduce((a,e)=>a+parseInt(e.tiempo||0),0);
   const subtext=[
     exs.length+' ejercicio'+(exs.length>1?'s':''),
     totalSeries>0?totalSeries+' series':'',
-    tiempoCardio>0?tiempoCardio+' min cardio':''
+    tiempoCardio>0?tiempoCardio+' min cardio':'',
+    tiempoYoga>0?tiempoYoga+' min yoga':''
   ].filter(Boolean).join(' · ');
   const fechaLabel = fecha==='Sin fecha' ? 'Sin fecha' : new Date(fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
   return`<div class="group-card">
@@ -2267,10 +2281,10 @@ function renderCardDia(fecha, exs){
         <div class="ex-num">${GYM_ICONS[ex.grupo]||'⚡'}</div>
         <div class="ex-info">
           <div class="ex-name">${ex.maquina}</div>
-          <div class="ex-detail">${ex.grupo==='Cardio'?ex.tiempo+' min':detalleFuerzaGym(ex)}</div>
+          <div class="ex-detail">${ex.grupo==='Yoga'?'Sesión de yoga':ex.grupo==='Cardio'?ex.tiempo+' min':detalleFuerzaGym(ex)}</div>
         </div>
         ${ex.peso?`<span class="ex-peso">${ex.peso} kg</span>`:''}
-        ${ex.tiempo&&ex.grupo==='Cardio'?`<span class="ex-peso" style="background:rgba(26,122,181,0.2);color:#7BC8F0;">${ex.tiempo} min</span>`:''}
+        ${ex.tiempo&&esPorMinutosGym(ex.grupo)?`<span class="ex-peso" style="background:rgba(26,122,181,0.2);color:#7BC8F0;">${ex.tiempo} min</span>`:''}
         <div style="display:flex;gap:2px;flex-shrink:0;">
           <button class="edit-btn" onclick="event.stopPropagation();editarGym(${ex.id})" title="Editar">✏️</button>
           <button class="repeat-btn" onclick="event.stopPropagation();repetirGym(${ex.id})" title="Registrar de nuevo hoy">🔁</button>
@@ -2289,7 +2303,7 @@ async function repetirGym(id){
   if(!confirm('¿Registrar "'+ex.maquina+'" de nuevo hoy?')) return;
   const fila = filaGym({ grupo:ex.grupo, maquina:ex.maquina, series:ex.series, reps:ex.reps,
     segundos:ex.segundos, peso:ex.peso, tiempo:ex.tiempo, distancia_km:ex.distancia_km,
-    kcal_est: ex.grupo === 'Cardio' ? kcalPorMet(metDeActividad(ex.maquina), ex.tiempo) : null });
+    kcal_est: kcalEstGym(ex.grupo, ex.maquina, ex.tiempo) });
   let {data,error} = await sb.from('gym').insert([fila]).select();
   if(esErrorColumnaGym(error)) ({data,error} = await sb.from('gym').insert([sinColumnasNuevas(fila)]).select());
   if(esErrorSegundosGym(error)){ alert(AVISO_SQL_SEGUNDOS); return; }
@@ -2707,6 +2721,7 @@ function openGymModal(){
   document.getElementById('g-reps').value='';document.getElementById('g-peso').value='';
   document.getElementById('g-actividad').value='';document.getElementById('g-tiempo').value='';
   document.getElementById('g-distancia').value='';
+  document.getElementById('g-yoga-tipo').value='';document.getElementById('g-yoga-min').value='';
   document.getElementById('g-grupo').value='Pecho';toggleCamposGym('Pecho');
   gymModoTocado = false; setModoGym(false);
 }
@@ -2737,7 +2752,11 @@ function editarGym(id){
   document.getElementById('modal-gym').classList.add('open');
   document.getElementById('g-grupo').value = ex.grupo;
   toggleCamposGym(ex.grupo);
-  if(ex.grupo === 'Cardio'){
+  if(ex.grupo === 'Yoga'){
+    const tipo = (ex.maquina || '').replace(/^yoga\s*/i, '');
+    document.getElementById('g-yoga-tipo').value = tipo;
+    document.getElementById('g-yoga-min').value = ex.tiempo != null ? ex.tiempo : '';
+  } else if(ex.grupo === 'Cardio'){
     document.getElementById('g-actividad').value = ex.maquina || '';
     document.getElementById('g-tiempo').value = ex.tiempo != null ? ex.tiempo : '';
     document.getElementById('g-distancia').value = ex.distancia_km != null ? ex.distancia_km : '';
@@ -2985,15 +3004,24 @@ document.getElementById('cmp-foto-input').addEventListener('change', async funct
 });
 
 function toggleCamposGym(grupo) {
-  const esCardio = grupo === 'Cardio';
-  document.getElementById('g-campos-fuerza').style.display = esCardio ? 'none' : 'block';
+  const esCardio = grupo === 'Cardio', esYoga = grupo === 'Yoga';
+  document.getElementById('g-campos-fuerza').style.display = (esCardio || esYoga) ? 'none' : 'block';
   document.getElementById('g-campos-cardio').style.display = esCardio ? 'block' : 'none';
+  document.getElementById('g-campos-yoga').style.display = esYoga ? 'block' : 'none';
 }
 
 function saveGym(){
   const grupo = document.getElementById('g-grupo').value;
   let item;
-  if(grupo === 'Cardio') {
+  if(grupo === 'Yoga') {
+    const tipo = document.getElementById('g-yoga-tipo').value.trim();
+    const minutos = parseInt(document.getElementById('g-yoga-min').value);
+    if(!(minutos > 0)){alert('Pon los minutos de la sesión.');return;}
+    const nombre = tipo ? (/yoga/i.test(tipo) ? tipo : 'Yoga ' + tipo) : 'Yoga';
+    item = {grupo, maquina:nombre, series:null, reps:null, peso:null, tiempo:minutos,
+            distancia_km:null, kcal_est:kcalEstGym(grupo, nombre, minutos),
+            limpiarSegundos: !!gymEditId && (gymItems.find(i=>i.id===gymEditId)||{}).segundos != null};
+  } else if(grupo === 'Cardio') {
     const actividad = document.getElementById('g-actividad').value.trim();
     const tiempo = document.getElementById('g-tiempo').value;
     if(!actividad||!tiempo){alert('Faltan datos');return;}
@@ -3674,7 +3702,7 @@ function openGymDayModal(fecha) {
       <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">${GYM_ICONS[ex.grupo]||'⚡'}</div>
       <div>
         <div style="font-size:14px;font-weight:500;color:#fff;">${ex.maquina}</div>
-        <div style="font-size:12px;color:rgba(255,255,255,0.5);">${ex.grupo==='Cardio'?ex.tiempo+' min':detalleFuerzaGym(ex, true)+(ex.peso?' · '+ex.peso+'kg':'')}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.5);">${esPorMinutosGym(ex.grupo)?ex.tiempo+' min':detalleFuerzaGym(ex, true)+(ex.peso?' · '+ex.peso+'kg':'')}</div>
       </div>
       <button class="edit-btn" style="margin-left:auto;" onclick="closeGymDayModal();editarGym(${ex.id})" title="Editar">✏️</button>
     </div>`).join('');
@@ -7990,7 +8018,7 @@ function metDeActividad(texto){
 // la barra sea el mismo. El cardio no entra: no hay peso que multiplicar.
 function tonelajeDe(exs){
   return (exs || [])
-    .filter(e => e.grupo !== 'Cardio')
+    .filter(e => !esPorMinutosGym(e.grupo))
     .reduce((a, e) => a + (Number(e.peso) || 0) * (Number(e.series) || 0) * (Number(e.reps) || 0), 0);
 }
 function gymDelDia(fecha){ return gymItems.filter(i => diaLocalDe(i.created_at) === fecha); }
@@ -8006,7 +8034,7 @@ function fmtTonelaje(kg){
 // filas el mismo dia (una por escalon de una piramide).
 function progresoFuerza(){
   const porEj = {};
-  gymItems.filter(e => e.grupo !== 'Cardio' && e.maquina).forEach(e => {
+  gymItems.filter(e => !esPorMinutosGym(e.grupo) && e.maquina).forEach(e => {
     const clave = e.maquina.trim().toLowerCase();
     const fecha = diaLocalDe(e.created_at) || '';
     if(!porEj[clave]) porEj[clave] = { nombre:e.maquina.trim(), grupo:e.grupo, dias:{}, mejor:0, porTiempo:false };
