@@ -6389,6 +6389,9 @@ function iconoCategoriaTiempo(nombre){
 function colorCategoriaTiempo(nombre){
   return nombre === ESTUDIO_EN_TIEMPO.nombre ? ESTUDIO_EN_TIEMPO.color : categoriaInfo(nombre).color;
 }
+// El calendario no cuenta lo que pasa todos los dias igual (dormir, moverse, ducharse):
+// asi cada dia muestra solo el tiempo que de verdad se eligio en que usar.
+const CATS_FUERA_CAL_TIEMPO = ['Dormir', 'Transporte', 'Cuidado personal'];
 // fecha -> { total, cats:{ categoria: minutos } }
 function minutosPorDiaTiempo(){
   const out = {};
@@ -6400,7 +6403,7 @@ function minutosPorDiaTiempo(){
       d.cats[cat] = (d.cats[cat] || 0) + rep[f];
     }
   };
-  tiempoItems.forEach(i => sumar(i, i.categoria || 'Otro'));
+  tiempoItems.forEach(i => { const c = i.categoria || 'Otro'; if(!CATS_FUERA_CAL_TIEMPO.includes(c)) sumar(i, c); });
   estudioTodos.forEach(i => sumar(i, ESTUDIO_EN_TIEMPO.nombre));
   return out;
 }
@@ -6457,7 +6460,7 @@ function renderCalendarioTiempo(){
       clases.push('con');
       if(cuenta(fd)){ dias++; minutos += info.total; }
       // Cuanto mas del dia quedo registrado, mas intenso el fondo.
-      const alfa = (0.08 + 0.4 * Math.min(info.total / 1440, 1)).toFixed(2);
+      const alfa = (0.08 + 0.4 * Math.min(info.total / 720, 1)).toFixed(2);
       const top = Object.entries(info.cats).sort((a,b)=>b[1]-a[1]).map(([c])=>iconoCategoriaTiempo(c));
       const unicos = [...new Set(top)];
       const iconos = unicos.slice(0,3).join('') + (unicos.length > 3 ? '+' : '');
@@ -6485,6 +6488,7 @@ function openTiempoDayModal(fecha){
     const min = repartoPorDia(i.created_at, i.minutos)[fecha];
     if(!min) return;
     const cat = fuente === 'estudio' ? ESTUDIO_EN_TIEMPO.nombre : (i.categoria || 'Otro');
+    if(CATS_FUERA_CAL_TIEMPO.includes(cat)) return;
     const sub = fuente === 'estudio' ? [i.tema, i.subtema].filter(Boolean).join(' · ') : (i.subcategoria || '');
     let hora = '', orden = 0;
     if(esHoraPrecisa(i.created_at)){
