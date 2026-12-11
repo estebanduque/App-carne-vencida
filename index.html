@@ -148,6 +148,32 @@
     .gym-cal-nav { min-height: 34px; }
     .gym-cal-rango { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
     .gym-cal-pie { font-size: 11px; text-align: center; color: rgba(255,255,255,0.45); margin-top: 10px; }
+    /* Calendario de Mi Tiempo: la misma cuadricula que el del gym, en el tema claro */
+    .tie-cal { margin: 0 16px 14px; background: #fff; border: 1px solid rgba(36,40,80,0.1); border-radius: 14px; padding: 12px 10px 10px; }
+    .tie-cal-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 10px; border-radius: 11px; background: rgba(36,40,80,0.06); }
+    .tie-cal-modo button { padding: 6px; border: none; border-radius: 8px; background: none; color: rgba(36,40,80,0.55); font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .tie-cal-modo button.on { background: #fff; color: #242850; box-shadow: 0 1px 2px rgba(36,40,80,0.12); }
+    .tie-cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; min-height: 34px; }
+    .tie-cal-nav button { width: 34px; height: 34px; border-radius: 10px; border: none; background: rgba(36,40,80,0.07); color: #242850; font-size: 18px; font-family: inherit; cursor: pointer; }
+    .tie-cal-nav button:disabled { opacity: 0.25; cursor: default; }
+    .tie-cal-mes { font-size: 14px; font-weight: 700; color: #242850; }
+    .tie-cal-rango { font-size: 11px; color: rgba(36,40,80,0.45); margin-top: 2px; }
+    .tie-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .tie-cal-dow { font-size: 10px; font-weight: 600; text-align: center; color: rgba(36,40,80,0.4); padding-bottom: 2px; text-transform: uppercase; }
+    .tie-cal-dia { min-height: 56px; border-radius: 9px; background: rgba(36,40,80,0.03); display: flex; flex-direction: column; align-items: center; padding: 4px 1px; gap: 2px; border: 1px solid transparent; font-family: inherit; color: rgba(36,40,80,0.45); }
+    .tie-cal-dia.futuro { opacity: 0.35; }
+    .tie-cal-dia.otro-mes { opacity: 0.6; }
+    .tie-cal-dia.otro-mes.futuro { opacity: 0.4; }
+    .tie-cal-dia.hoy { border-color: rgba(36,40,80,0.45); }
+    .tie-cal-dia.con { border-color: rgba(92,107,192,0.45); color: #242850; cursor: pointer; }
+    .tie-cal-dia.con.hoy { border-color: #242850; }
+    .tie-cal-dia.con:active { filter: brightness(0.94); }
+    .tie-cal-num { font-size: 12px; font-weight: 600; line-height: 1; }
+    .tie-cal-horas { font-size: 10px; font-weight: 700; line-height: 1; color: #3949AB; }
+    .tie-cal-ico { font-size: 12px; line-height: 1.15; text-align: center; word-break: break-all; }
+    .tie-cal-pie { font-size: 11px; text-align: center; color: rgba(36,40,80,0.5); margin-top: 10px; }
+    .tie-dia-barra { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.08); margin: 2px 0 10px; }
+    .tie-dia-cats { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 8px; font-size: 12px; color: rgba(255,255,255,0.7); }
     .gym-add-full { display: flex; align-items: center; justify-content: center; gap: 8px; background: #E05A14; border: none; border-radius: 14px; padding: 14px; cursor: pointer; font-size: 14px; color: #fff; font-weight: 600; font-family: inherit; width: 100%; }
     .gym-add-full:active { background: #B8440D; }
 
@@ -1108,6 +1134,8 @@
         </div>
         <div id="tie-grid-semana" class="grid-semana" style="margin:0 16px 8px;background:#fff;border:1px solid rgba(36,40,80,0.1);border-radius:14px;padding:12px 8px 8px;"></div>
         <div id="tie-grid-legend" style="display:flex;flex-wrap:wrap;gap:5px 10px;margin:0 16px 14px;padding:0 4px;"></div>
+        <p class="inner-title" style="margin:0 16px;padding:0 0 8px;">Calendario</p>
+        <div class="tie-cal" id="tie-calendario"></div>
         </div>
         <div class="tie-col tie-col-cats">
         <div style="display:flex;align-items:center;justify-content:space-between;margin:0 16px;padding:14px 0 8px;">
@@ -1360,6 +1388,18 @@
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
       <button class="btn-save-orange" onclick="saveGym()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalle de un dia del calendario de Mi Tiempo -->
+<div class="modal-overlay" id="tie-day-modal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="tie-day-modal-title"></h2>
+    <div id="tie-day-modal-body"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cerrar</button>
     </div>
   </div>
 </div>
@@ -6322,7 +6362,168 @@ function renderTiempo(){
   renderCategoriasEn('tie-categorias-list');
   renderGridSemana('tie-grid-semana');
   renderLegendSemana('tie-grid-legend');
+  renderCalendarioTiempo();
   renderPerdidoFranja();
+}
+
+// ---- Calendario de Mi Tiempo ----
+// La misma cuadricula del gym (lunes a domingo, Mes o Ultimos 35 dias), pero cada dia
+// muestra cuanto tiempo quedo registrado y los iconos de las categorias que mas pesaron.
+// Cuenta lo de Mi Tiempo y las sesiones de estudio, igual que la grilla de la semana; una
+// actividad que cruza la medianoche se reparte entre los dos dias (repartoPorDia).
+let tieCalMes = (()=>{ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+let tieCalModo = (()=>{ try { return localStorage.getItem('tie_cal_modo') === '35' ? '35' : 'mes'; } catch(e){ return 'mes'; } })();
+function setModoCalTiempo(m){
+  tieCalModo = m === '35' ? '35' : 'mes';
+  try { localStorage.setItem('tie_cal_modo', tieCalModo); } catch(e){}
+  renderCalendarioTiempo();
+}
+function moverMesTiempo(delta){
+  tieCalMes = new Date(tieCalMes.getFullYear(), tieCalMes.getMonth() + delta, 1);
+  renderCalendarioTiempo();
+}
+function iconoCategoriaTiempo(nombre){
+  if(nombre === ESTUDIO_EN_TIEMPO.nombre) return ESTUDIO_EN_TIEMPO.icono;
+  return (CATEGORIAS_TIEMPO.find(c=>c.nombre===nombre) || {}).icono || '📦';
+}
+function colorCategoriaTiempo(nombre){
+  return nombre === ESTUDIO_EN_TIEMPO.nombre ? ESTUDIO_EN_TIEMPO.color : categoriaInfo(nombre).color;
+}
+// fecha -> { total, cats:{ categoria: minutos } }
+function minutosPorDiaTiempo(){
+  const out = {};
+  const sumar = (i, cat) => {
+    const rep = repartoPorDia(i.created_at, i.minutos);
+    for(const f in rep){
+      const d = out[f] || (out[f] = { total:0, cats:{} });
+      d.total += rep[f];
+      d.cats[cat] = (d.cats[cat] || 0) + rep[f];
+    }
+  };
+  tiempoItems.forEach(i => sumar(i, i.categoria || 'Otro'));
+  estudioTodos.forEach(i => sumar(i, ESTUDIO_EN_TIEMPO.nombre));
+  return out;
+}
+function renderCalendarioTiempo(){
+  const box = document.getElementById('tie-calendario');
+  if(!box) return;
+  const porDia = minutosPorDiaTiempo();
+  const hoy = fechaLocal();
+  const hoyD = new Date();
+  const es35 = tieCalModo === '35';
+
+  let primerDia, total, cuenta, atenuar, navHtml;
+  if(es35){
+    const lunesActual = new Date(hoyD.getFullYear(), hoyD.getMonth(), hoyD.getDate() - (hoyD.getDay() + 6) % 7);
+    primerDia = new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 28);
+    total = 35;
+    cuenta = () => true;
+    atenuar = () => false;
+    const ultimo = new Date(primerDia.getFullYear(), primerDia.getMonth(), primerDia.getDate() + 34);
+    const corto = d => d.toLocaleDateString('es-MX', {day:'numeric', month:'short'}).replace('.', '');
+    navHtml = `<div style="text-align:center;flex:1;"><div class="tie-cal-mes">Últimos 35 días</div><div class="tie-cal-rango">${corto(primerDia)} – ${corto(ultimo)}</div></div>`;
+  } else {
+    const anio = tieCalMes.getFullYear(), mes = tieCalMes.getMonth();
+    const esMesActual = anio === hoyD.getFullYear() && mes === hoyD.getMonth();
+    const enFuturo = new Date(anio, mes, 1) > new Date(hoyD.getFullYear(), hoyD.getMonth(), 1);
+    const diasMes = new Date(anio, mes + 1, 0).getDate();
+    const offset = (new Date(anio, mes, 1).getDay() + 6) % 7; // lunes = 0
+    // Igual que el gym: semanas completas y una semana extra antes y despues.
+    primerDia = new Date(anio, mes, 1 - offset - 7);
+    total = Math.ceil((offset + diasMes) / 7) * 7 + 14;
+    cuenta = fd => fd.getMonth() === mes;
+    atenuar = fd => fd.getMonth() !== mes;
+    const mesTxt = new Date(anio, mes, 1).toLocaleDateString('es-MX', {month:'long'});
+    const titulo = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' ' + anio;
+    navHtml = `<button type="button" onclick="moverMesTiempo(-1)" aria-label="Mes anterior">‹</button>
+      <div class="tie-cal-mes">${titulo}</div>
+      <button type="button" onclick="moverMesTiempo(1)" aria-label="Mes siguiente"${esMesActual||enFuturo?' disabled':''}>›</button>`;
+  }
+
+  let celdas = ['L','M','X','J','V','S','D'].map(d=>`<div class="tie-cal-dow">${d}</div>`).join('');
+  let dias = 0, minutos = 0;
+  for(let k=0; k<total; k++){
+    const fd = new Date(primerDia.getFullYear(), primerDia.getMonth(), primerDia.getDate() + k);
+    const f = fechaLocal(fd);
+    const d = es35 && fd.getDate() === 1
+      ? '1 ' + fd.toLocaleDateString('es-MX', {month:'short'}).replace('.', '')
+      : fd.getDate();
+    const info = porDia[f];
+    const clases = ['tie-cal-dia'];
+    if(atenuar(fd)) clases.push('otro-mes');
+    if(f === hoy) clases.push('hoy');
+    if(f > hoy) clases.push('futuro');
+    if(info && info.total > 0){
+      clases.push('con');
+      if(cuenta(fd)){ dias++; minutos += info.total; }
+      // Cuanto mas del dia quedo registrado, mas intenso el fondo.
+      const alfa = (0.08 + 0.4 * Math.min(info.total / 1440, 1)).toFixed(2);
+      const top = Object.entries(info.cats).sort((a,b)=>b[1]-a[1]).map(([c])=>iconoCategoriaTiempo(c));
+      const unicos = [...new Set(top)];
+      const iconos = unicos.slice(0,3).join('') + (unicos.length > 3 ? '+' : '');
+      const horas = info.total >= 60 ? (Math.round(info.total / 6) / 10).toString().replace('.', ',') + 'h' : Math.round(info.total) + 'm';
+      celdas += `<button type="button" class="${clases.join(' ')}" style="background:rgba(92,107,192,${alfa});" onclick="openTiempoDayModal('${f}')"><span class="tie-cal-num">${d}</span><span class="tie-cal-horas">${horas}</span><span class="tie-cal-ico">${iconos}</span></button>`;
+    } else {
+      celdas += `<div class="${clases.join(' ')}"><span class="tie-cal-num">${d}</span></div>`;
+    }
+  }
+  const pie = dias
+    ? `${dias} día${dias>1?'s':''} con registro · ${fmtHoras(minutos)} · promedio ${fmtHoras(minutos / dias)}/día`
+    : (es35 ? 'Sin registros en estos 35 días' : 'Sin registros este mes');
+  box.innerHTML = `
+    <div class="tie-cal-modo">
+      <button type="button" class="${es35?'':'on'}" onclick="setModoCalTiempo('mes')">Mes</button>
+      <button type="button" class="${es35?'on':''}" onclick="setModoCalTiempo('35')">Últimos 35 días</button>
+    </div>
+    <div class="tie-cal-nav">${navHtml}</div>
+    <div class="tie-cal-grid">${celdas}</div>
+    <div class="tie-cal-pie">${pie}</div>`;
+}
+function openTiempoDayModal(fecha){
+  const filas = [];
+  const agregar = (i, fuente) => {
+    const min = repartoPorDia(i.created_at, i.minutos)[fecha];
+    if(!min) return;
+    const cat = fuente === 'estudio' ? ESTUDIO_EN_TIEMPO.nombre : (i.categoria || 'Otro');
+    const sub = fuente === 'estudio' ? [i.tema, i.subtema].filter(Boolean).join(' · ') : (i.subcategoria || '');
+    let hora = '', orden = 0;
+    if(esHoraPrecisa(i.created_at)){
+      const fin = new Date(i.created_at);
+      const ini = new Date(fin.getTime() - (parseInt(i.minutos)||0) * 60000);
+      const hh = x => String(x.getHours()).padStart(2,'0') + ':' + String(x.getMinutes()).padStart(2,'0');
+      hora = hh(ini) + '–' + hh(fin);
+      orden = fechaLocal(ini) < fecha ? 0 : ini.getHours() * 60 + ini.getMinutes();
+    }
+    const editable = fuente === 'tiempo' || estudioItems.some(e => e.id === i.id);
+    filas.push({ cat, sub, min, hora, orden, id:i.id, fuente, editable });
+  };
+  tiempoItems.forEach(i => agregar(i, 'tiempo'));
+  estudioTodos.forEach(i => agregar(i, 'estudio'));
+  filas.sort((a,b) => a.orden - b.orden);
+
+  const total = filas.reduce((a,f) => a + f.min, 0);
+  const porCat = {};
+  filas.forEach(f => { porCat[f.cat] = (porCat[f.cat] || 0) + f.min; });
+  const cats = Object.entries(porCat).sort((a,b) => b[1] - a[1]);
+  const barra = cats.map(([c,m]) => `<div style="width:${(m/total*100).toFixed(2)}%;background:${colorCategoriaTiempo(c)};"></div>`).join('');
+  const resumen = cats.map(([c,m]) => `<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${colorCategoriaTiempo(c)};margin-right:4px;"></span>${iconoCategoriaTiempo(c)} ${escHtmlAttr(c)} · ${fmtHoras(m)}</span>`).join('');
+
+  const titulo = new Date(fecha+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('tie-day-modal-title').textContent = titulo.charAt(0).toUpperCase() + titulo.slice(1);
+  document.getElementById('tie-day-modal-body').innerHTML = `
+    <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:6px;">${fmtHoras(total)} registradas</div>
+    <div class="tie-dia-barra">${barra}</div>
+    <div class="tie-dia-cats">${resumen}</div>
+    ${filas.map(f => `
+    <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.08);border:2px solid ${colorCategoriaTiempo(f.cat)};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">${iconoCategoriaTiempo(f.cat)}</div>
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:14px;font-weight:500;color:#fff;overflow-wrap:anywhere;">${escHtmlAttr(f.sub || f.cat)}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.5);">${f.sub ? escHtmlAttr(f.cat) + ' · ' : ''}${f.hora ? f.hora + ' · ' : ''}${fmtHoras(f.min)}</div>
+      </div>
+      ${f.editable ? `<button class="edit-btn" onclick="closeModals();${f.fuente==='tiempo'?'editarTiempo':'editarEstudio'}(${f.id})" title="Editar">✏️</button>` : ''}
+    </div>`).join('')}`;
+  document.getElementById('tie-day-modal').classList.add('open');
 }
 
 
