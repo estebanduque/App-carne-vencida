@@ -225,6 +225,9 @@ const TIEMPO = [
   { a:'transporte', e1:'Transporte',        i:'🚗' },
   { a:'trabajo',    e1:'Trabajo',           i:'💼' },
   { a:'proyecto',   e1:'Proyecto personal', i:'💡' },
+  // largo: se manda tipo/e1 en vez del atajo, asi anda aunque la funcion 'crono'
+  // desplegada todavia no conozca el atajo 'busqueda'.
+  { a:'busqueda',   e1:'Buscar trabajo',    i:'🔎', largo:true },
   { a:'otro',       e1:'Otro',              i:'📦' },
 ];
 const ESTUDIO = [
@@ -388,7 +391,7 @@ async function llamar(q){
 async function arrancar(x, subtema, punto){
   avisar('…', 'arrancando', 'ok', 0);
   // Con subtema hay que mandar tipo/e1/e2(/e3); sin él alcanza el atajo corto.
-  const q = subtema
+  const q = (subtema || x.largo)
     ? '&tipo=' + encodeURIComponent(x.tipo) + '&e1=' + encodeURIComponent(x.e1) +
       '&e2=' + encodeURIComponent(subtema) + (punto ? '&e3=' + encodeURIComponent(punto) : '')
     : '&a=' + encodeURIComponent(x.a);
@@ -487,10 +490,10 @@ $('enlace').addEventListener('click', () => {
 $('ir-tiempo').addEventListener('click', () => ir('tiempo'));
 $('ir-estudio').addEventListener('click', () => ir('estudio'));
 claveDelEnlace();
-// 9 categorías + volver = 10 celdas, que es justo un panal 3-4-3: centrado y sin
+// 10 categorías + volver = 11 celdas, que es justo un panal 4-3-4: centrado y sin
 // huecos. Estudio son 4 + volver = 5, en 2-3. Las filas se centran solas, así que
 // encajan unas en los huecos de otras sin correrlas a mano.
-panal($('panal-tiempo'), TIEMPO.concat([ATRAS]), [3,4,3]);
+panal($('panal-tiempo'), TIEMPO.concat([ATRAS]), [4,3,4]);
 panal($('panal-estudio'), ESTUDIO.concat([ATRAS]), [2,3]);
 ir(leerClave() ? 'inicio' : 'clave');
 traerListas();

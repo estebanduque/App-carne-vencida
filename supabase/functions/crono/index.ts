@@ -48,6 +48,7 @@ const ATAJOS: Record<string, { tipo: string; e1: string; e2: string; e3?: string
   transporte: { tipo: "tiempo", e1: "Transporte",        e2: "" },
   trabajo:    { tipo: "tiempo", e1: "Trabajo",           e2: "" },
   proyecto:   { tipo: "tiempo", e1: "Proyecto personal", e2: "" },
+  busqueda:   { tipo: "tiempo", e1: "Buscar trabajo",    e2: "" },
   otro:       { tipo: "tiempo", e1: "Otro",              e2: "" },
   // El gimnasio tiene cronómetro propio en la app, con su propio tipo.
   gym:        { tipo: "gym",    e1: "",                  e2: "" },
