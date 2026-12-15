@@ -4493,25 +4493,40 @@ const PLAN_S2_PROCEDURE = [
     'La procédure gracieuse',
   ]},
 ].map(b=>({ bloque:b.bloque, subtemas:b.fiches.map(f=>({ nombre:f, meta:b.horas / b.fiches.length })) }));
+// Droit commercial: misma estructura que el plan de la Sesión 1 (112h30), repartida en
+// las 77h de la Sesión 2 y cargada hacia lo que quedó atrasado en la Sesión 1, igual
+// que Droit civil: peso = meta × (2 − hechoS1/meta), mínimo ×0,75, escalado a 77h.
+// meta = meta de la Sesión 1; hechoS1 = horas estudiadas en la Sesión 1. Los nombres
+// de los subtemas que ya estaban en la Sesión 2 se mantienen para no perder lo registrado.
+const HORAS_S2_DROIT_COMMERCIAL = 77;
 const PLAN_S2_DROIT_COMMERCIAL = [
-  { bloque:'Droit commercial général', subtemas:[
-    { nombre:'Actos de comercio, comerciante y cónyuge', meta:4 },
-    { nombre:'Estatuto del Entrepreneur Individuel', meta:3 },
-    { nombre:'Operaciones sobre el fondo (Cession/Gage)', meta:5 },
-    { nombre:'Arrendamientos Comerciales (Baux) [prioridad alta]', meta:11 },
+  { bloque:'1. Droit Commercial Général', subtemas:[
+    { nombre:'Actos de comercio, comerciante y cónyuge', meta:4.50, hechoS1:9+54/60 },
+    { nombre:'Estatuto del Entrepreneur Individuel', meta:4.50, hechoS1:4+44/60 },
+    { nombre:'Operaciones sobre el fondo (Cession/Gage)', meta:5.75, hechoS1:8+44/60 },
+    { nombre:'Arrendamientos Comerciales (Baux) [prioridad alta]', meta:13.50, hechoS1:11+17/60 },
   ]},
-  { bloque:'Droit des sociétés', subtemas:[
-    { nombre:"Constitución de sociedades y Reprise d'actes", meta:5 },
-    { nombre:'Derechos de socios y Usufructo de acciones', meta:5 },
-    { nombre:'Poderes de dirigentes, Responsabilidad y Conventions Réglementées (SARL/SA/SAS) [prioridad alta]', meta:16 },
+  { bloque:'2. Droit des Sociétés', subtemas:[
+    { nombre:"Constitución de sociedades y Reprise d'actes", meta:6.75, hechoS1:3+45/60 },
+    { nombre:'Derechos de socios y Usufructo de acciones', meta:6.75, hechoS1:6+13/60 },
+    { nombre:'Poderes de dirigentes, Responsabilidad y Conventions Réglementées (SARL/SA/SAS) [prioridad alta]', meta:20.25, hechoS1:8+54/60 },
   ]},
-  { bloque:'Entreprises en difficulté', subtemas:[
-    { nombre:'Alerta, Mandat ad hoc y Conciliación', meta:5 },
-    { nombre:"Apertura, Période d'observation y contratos en curso [prioridad alta]", meta:9 },
-    { nombre:'Declaración de créditos y Période Suspecte [prioridad alta]', meta:9 },
-    { nombre:'Liquidación Judicial y Sanciones a dirigentes', meta:5 },
+  { bloque:'3. Entreprises en Difficulté', subtemas:[
+    { nombre:'Alerta, Mandat ad hoc y Conciliación', meta:5.75, hechoS1:2+30/60 },
+    { nombre:"Apertura, Période d'observation y contratos en curso [prioridad alta]", meta:11.25, hechoS1:2+11/60 },
+    { nombre:'Declaración de créditos y Période Suspecte [prioridad alta]', meta:11.25, hechoS1:56/60 },
+    { nombre:'Liquidación Judicial y Sanciones a dirigentes', meta:5.50, hechoS1:35/60 },
   ]},
-];
+  { bloque:'4. Metodología Práctica y Simulación', subtemas:[
+    { nombre:'Metodología del Silogismo y Redacción', meta:2.25, hechoS1:2+23/60 },
+    { nombre:'Resolución de Sujetos de Examen (OB 2026.1) [Práctica Activa]', meta:12.25, hechoS1:9+59/60 },
+    { nombre:'Análisis de Errores y Feedback (Duque Suárez)', meta:2.25, hechoS1:1+26/60 },
+  ]},
+].map((b,_,plan)=>{
+  const peso = s => s.meta * Math.max(0.75, 2 - s.hechoS1 / s.meta);
+  const totalPesos = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+peso(s),0),0);
+  return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:peso(s) * HORAS_S2_DROIT_COMMERCIAL / totalPesos })) };
+});
 // Déontologie (oral): 6 bloques, cada uno es directamente el subtema que se estudia.
 const PLAN_S2_DEONTOLOGIE = [
   { bloque:'Déontologie', subtemas:[
