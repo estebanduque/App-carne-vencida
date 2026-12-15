@@ -4528,17 +4528,14 @@ const PLAN_S2_DROIT_COMMERCIAL = [
   const totalPesos = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+peso(s),0),0);
   return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:peso(s) * HORAS_S2_DROIT_COMMERCIAL / totalPesos })) };
 });
-// Déontologie (oral): 6 bloques, cada uno es directamente el subtema que se estudia.
-const PLAN_S2_DEONTOLOGIE = [
-  { bloque:'Déontologie', subtemas:[
-    { nombre:'Principes essentiels, Serment et Éthique', meta:11 },
-    { nombre:'Secret professionnel et confidentialité', meta:8 },
-    { nombre:'Honoraires, CARPA et maniement de fonds', meta:8 },
-    { nombre:"Conflits d'intérêts et relation client", meta:7 },
-    { nombre:"Modes d'exercice, structures et collaboration", meta:9 },
-    { nombre:'Discipline, publicité et institutions ordinales', meta:8 },
-  ]},
-];
+// Déontologie (oral): misma estructura y proporción horaria que el plan de la Sesión 1
+// (6 bloques, 19 subtemas), escalada a las 51h de la Sesión 2. Las metas de abajo son
+// las de la Sesión 1; el .map final las multiplica por 51/(total de la Sesión 1).
+const HORAS_S2_DEONTOLOGIE = 51;
+const PLAN_S2_DEONTOLOGIE = PLAN_DEONTOLOGIE.map((b,_,plan)=>{
+  const totalS1 = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+s.meta,0),0);
+  return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:s.meta * HORAS_S2_DEONTOLOGIE / totalS1 })) };
+});
 const PLANES_SESION_2 = {
   'Droit civil': PLAN_S2_DROIT_CIVIL,
   'Procédure': PLAN_S2_PROCEDURE,
