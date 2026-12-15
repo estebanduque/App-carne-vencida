@@ -4366,40 +4366,53 @@ const PLANES_SESION_1 = {
 };
 
 // ---- Plan de la Sesión 2 (14-dic-2026 → 11-mar-2027) ----
+// Droit civil: misma estructura y proporción horaria que el plan de la Sesión 1
+// (79h45 en total), escalada a las 125h de la Sesión 2. Las horas de abajo son las
+// de la Sesión 1; el .map final las multiplica por 125/79.75 (≈ ×1,57).
+const HORAS_S2_DROIT_CIVIL = 125;
 const PLAN_S2_DROIT_CIVIL = [
-  { bloque:'Contrats', subtemas:[
-    { nombre:'Validez del contrato y sus vicios (Error, dolo, violencia)', meta:10 },
-    { nombre:'Inejecución, resolución y remedios contractuales', meta:8 },
-    { nombre:'Efectos del contrato e imprevisión (Art. 1195)', meta:7 },
-    { nombre:'Fase precontractual y promesas de venta (Avant-contrats)', meta:5 },
+  { bloque:'1. Droit des Obligations', subtemas:[
+    { nombre:'Validez del contrato y sus vicios (Error, dolo, violencia)', meta:4.75 },
+    { nombre:'Inejecución, resolución y remedios contractuales', meta:4.00 },
+    { nombre:'Efectos del contrato e imprevisión (Art. 1195)', meta:3.25 },
+    { nombre:'Fase precontractual y promesas de venta (Avant-contrats)', meta:2.50 },
+    { nombre:'Responsabilidad por hecho de las cosas y hecho ajeno', meta:4.00 },
+    { nombre:'Culpa personal y nexo causal', meta:2.50 },
+    { nombre:'Tipos de perjuicios y regímenes especiales (Tránsito/Productos)', meta:1.50 },
+    { nombre:'Circulación de obligaciones (Cesión de crédito, deuda y subrogación)', meta:2.50 },
+    { nombre:'Prescripción extintiva y derecho de la prueba', meta:1.50 },
+    { nombre:'Modalidades de la obligación (Solidaridad e in solidum)', meta:1.50 },
   ]},
-  { bloque:'Responsabilité', subtemas:[
-    { nombre:'Responsabilidad por hecho de las cosas y hecho ajeno', meta:9 },
-    { nombre:'Culpa personal y nexo causal', meta:5 },
-    { nombre:'Tipos de perjuicios y regímenes especiales (Tránsito/Productos)', meta:4 },
+  { bloque:'2. Procédure Civile', subtemas:[
+    { nombre:'Nulidades procesales (Art. 117 CPC)', meta:4.00 },
+    { nombre:'Fins de non-recevoir (Prescripción, cosa juzgada, mediación previa)', meta:2.50 },
+    { nombre:'La Mise en état y poderes del JME (Art. 789 CPC)', meta:4.00 },
+    { nombre:'Saisine, enrôlement y ordonnance de clôture', meta:2.50 },
+    { nombre:'Reglas de competencia material y territorial (Art. 42 y 46 CPC)', meta:2.50 },
+    { nombre:'Interés y cualidad para actuar', meta:1.50 },
+    { nombre:'Référé y medidas de instrucción preventiva (Art. 145)', meta:1.50 },
+    { nombre:'Recursos ordinarios (Efecto devolutivo y plazos de apelación)', meta:1.50 },
   ]},
-  { bloque:'RGO', subtemas:[
-    { nombre:'Circulación de obligaciones (Cesión de crédito, deuda y subrogación)', meta:5 },
-    { nombre:'Prescripción extintiva y derecho de la prueba', meta:4 },
-    { nombre:'Modalidades de la obligación (Solidaridad e in solidum)', meta:3 },
+  { bloque:'3. Droit des Biens', subtemas:[
+    { nombre:'Usucapión inmobiliaria y vicios de la posesión', meta:2.50 },
+    { nombre:'Trastornos anormales de vecindad e empiétement', meta:1.50 },
+    { nombre:'Clasificación de bienes (Muebles/Inmuebles y Frutos/Productos)', meta:1.50 },
+    { nombre:'Estado de enclave y servidumbres de paso (Art. 682 C. civ.)', meta:1.50 },
+    { nombre:'Usufructo (Derechos y obligaciones del usufructuario)', meta:1.50 },
+    { nombre:'Copropiedad de inmuebles edificados (Ley de 1965)', meta:1.50 },
+    { nombre:'Indivisión ordinaria y régimen de administración', meta:1.50 },
   ]},
-  { bloque:'Biens', subtemas:[
-    { nombre:'Usucapión inmobiliaria y vicios de la posesión', meta:5 },
-    { nombre:'Trastornos anormales de vecindad e empiétement', meta:3 },
-    { nombre:'Clasificación de bienes (Muebles/Inmuebles y Frutos/Productos)', meta:3 },
-    { nombre:'Estado de enclave y servidumbres de paso (Art. 682 C. civ.)', meta:3 },
-    { nombre:'Usufructo (Derechos y obligaciones del usufructuario)', meta:3 },
-    { nombre:'Copropiedad de inmuebles edificados (Ley de 1965)', meta:3 },
-    { nombre:'Indivisión ordinaria y régimen de administración', meta:3 },
+  { bloque:'4. Práctica Activa con Casos Reales', subtemas:[
+    { nombre:'Cas pratiques cronometrados (Sujets, 3h c/u)', meta:12.25 },
   ]},
-  { bloque:'Méthodologie', subtemas:[
-    { nombre:'Técnica del Silogismo y "Par ces motifs"', meta:9 },
-    { nombre:'Estructura formal del escrito civil', meta:6 },
+  { bloque:'5. Méthodologie des Conclusions', subtemas:[
+    { nombre:'Técnica del Silogismo y "Par ces motifs"', meta:4.75 },
+    { nombre:'Estructura formal del escrito civil', meta:3.25 },
   ]},
-  { bloque:'Práctica', subtemas:[
-    { nombre:'Cas pratiques cronometrados (Sujets, 3h c/u)', meta:27 },
-  ]},
-];
+].map((b,_,plan)=>{
+  const totalS1 = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+s.meta,0),0);   // 79.75
+  return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:s.meta * HORAS_S2_DROIT_CIVIL / totalS1 })) };
+});
 // Procédure (oral): cada fiche es un subtema y las horas del grupo se reparten en
 // partes iguales entre sus fiches, con decimales (45/23, 21/11, 39/20, 20/10).
 const PLAN_S2_PROCEDURE = [
