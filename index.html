@@ -4414,10 +4414,12 @@ const PLAN_S2_DROIT_CIVIL = [
   const totalPesos = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+peso(s),0),0);
   return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:peso(s) * HORAS_S2_DROIT_CIVIL / totalPesos })) };
 });
-// Procédure (oral): cada fiche es un subtema y las horas del grupo se reparten en
-// partes iguales entre sus fiches, con decimales (45/23, 21/11, 39/20, 20/10).
+// Procédure (oral): cada fiche es un subtema. Misma estructura y proporción horaria
+// que el plan de la Sesión 1 (64 sujets × 1h20 = 85h20), escalada a las 125h de la
+// Sesión 2: todas las fiches pesan igual, 125/64 ≈ 1h57 cada una.
+const HORAS_S2_PROCEDURE = 125;
 const PLAN_S2_PROCEDURE = [
-  { bloque:'Organisation judiciaire', horas:45, fiches:[
+  { bloque:'1. Organisation judiciaire', fiches:[
     'La compétence',
     "L'indépendance des juges",
     'Le principe du contradictoire',
@@ -4442,7 +4444,7 @@ const PLAN_S2_PROCEDURE = [
     'Les sanctions des règles de compétence',
     'La compétence des juridictions pénales',
   ]},
-  { bloque:'Procédure civile', horas:21, fiches:[
+  { bloque:'2. Procédure civile', fiches:[
     'Le référé',
     'Les voies de recours',
     "L'appel",
@@ -4455,7 +4457,7 @@ const PLAN_S2_PROCEDURE = [
     "Les mesures d'instruction en matière civile",
     'Les modes alternatifs de règlement des conflits',
   ]},
-  { bloque:'Procédure pénale', horas:39, fiches:[
+  { bloque:'3. Procédure pénale', fiches:[
     "L'action publique",
     "L'action civile",
     "L'instruction préparatoire",
@@ -4477,7 +4479,7 @@ const PLAN_S2_PROCEDURE = [
     "Les contrôles d'identité",
     'Les perquisitions',
   ]},
-  { bloque:'Juridiction administrative', horas:20, fiches:[
+  { bloque:'4. Juridiction administrative et procédure administrative', fiches:[
     'La répartition des compétences entre les deux ordres de juridiction',
     "L'ordre judiciaire et la juridiction administrative",
     'Le Tribunal des conflits',
@@ -4489,7 +4491,10 @@ const PLAN_S2_PROCEDURE = [
     'La procédure contentieuse',
     'La procédure gracieuse',
   ]},
-].map(b=>({ bloque:b.bloque, subtemas:b.fiches.map(f=>({ nombre:f, meta:b.horas / b.fiches.length })) }));
+].map((b,_,plan)=>{
+  const totalFiches = plan.reduce((a,x)=>a+x.fiches.length,0);   // 64
+  return { bloque:b.bloque, subtemas:b.fiches.map(f=>({ nombre:f, meta:HORAS_S2_PROCEDURE / totalFiches })) };
+});
 // Droit commercial: misma estructura y proporción horaria que el plan de la Sesión 1
 // (112h30), escalada a las 77h de la Sesión 2. meta = meta de la Sesión 1; el .map
 // final las multiplica por 77/112.5 (≈ ×0,68). Los nombres
