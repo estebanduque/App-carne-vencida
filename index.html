@@ -4366,54 +4366,51 @@ const PLANES_SESION_1 = {
 };
 
 // ---- Plan de la Sesión 2 (14-dic-2026 → 11-mar-2027) ----
-// Droit civil: misma estructura que el plan de la Sesión 1 (79h45), repartida en las
-// 125h de la Sesión 2 y cargada hacia lo que quedó atrasado en la Sesión 1.
-// meta = meta de la Sesión 1; hechoS1 = horas estudiadas en la Sesión 1.
-// Peso de cada subtema = meta × (2 − avance), con avance = hechoS1/meta:
-// sin tocar (0%) pesa el doble, completo (100%) pesa lo mismo, y si se pasó de la meta
-// baja hasta un mínimo de ×0,75. Luego los pesos se escalan para sumar 125h.
+// Droit civil: misma estructura y proporción horaria que el plan de la Sesión 1
+// (79h45), escalada a las 125h de la Sesión 2. meta = meta de la Sesión 1; el .map
+// final las multiplica por 125/79.75 (≈ ×1,57).
 const HORAS_S2_DROIT_CIVIL = 125;
 const PLAN_S2_DROIT_CIVIL = [
   { bloque:'1. Droit des Obligations', subtemas:[
-    { nombre:'Validez del contrato y sus vicios (Error, dolo, violencia)', meta:4.75, hechoS1:1+15/60 },
-    { nombre:'Inejecución, resolución y remedios contractuales', meta:4.00, hechoS1:2+33/60 },
-    { nombre:'Efectos del contrato e imprevisión (Art. 1195)', meta:3.25, hechoS1:2+12/60 },
-    { nombre:'Fase precontractual y promesas de venta (Avant-contrats)', meta:2.50, hechoS1:1+19/60 },
-    { nombre:'Responsabilidad por hecho de las cosas y hecho ajeno', meta:4.00, hechoS1:2+11/60 },
-    { nombre:'Culpa personal y nexo causal', meta:2.50, hechoS1:0+57/60 },
-    { nombre:'Tipos de perjuicios y regímenes especiales (Tránsito/Productos)', meta:1.50, hechoS1:1+19/60 },
-    { nombre:'Circulación de obligaciones (Cesión de crédito, deuda y subrogación)', meta:2.50, hechoS1:0+42/60 },
-    { nombre:'Prescripción extintiva y derecho de la prueba', meta:1.50, hechoS1:0+30/60 },
-    { nombre:'Modalidades de la obligación (Solidaridad e in solidum)', meta:1.50, hechoS1:0+13/60 },
+    { nombre:'Validez del contrato y sus vicios (Error, dolo, violencia)', meta:4.75 },
+    { nombre:'Inejecución, resolución y remedios contractuales', meta:4.00 },
+    { nombre:'Efectos del contrato e imprevisión (Art. 1195)', meta:3.25 },
+    { nombre:'Fase precontractual y promesas de venta (Avant-contrats)', meta:2.50 },
+    { nombre:'Responsabilidad por hecho de las cosas y hecho ajeno', meta:4.00 },
+    { nombre:'Culpa personal y nexo causal', meta:2.50 },
+    { nombre:'Tipos de perjuicios y regímenes especiales (Tránsito/Productos)', meta:1.50 },
+    { nombre:'Circulación de obligaciones (Cesión de crédito, deuda y subrogación)', meta:2.50 },
+    { nombre:'Prescripción extintiva y derecho de la prueba', meta:1.50 },
+    { nombre:'Modalidades de la obligación (Solidaridad e in solidum)', meta:1.50 },
   ]},
   { bloque:'2. Procédure Civile', subtemas:[
-    { nombre:'Nulidades procesales (Art. 117 CPC)', meta:4.00, hechoS1:1+37/60 },
-    { nombre:'Fins de non-recevoir (Prescripción, cosa juzgada, mediación previa)', meta:2.50, hechoS1:3+6/60 },
-    { nombre:'La Mise en état y poderes del JME (Art. 789 CPC)', meta:4.00, hechoS1:1+22/60 },
-    { nombre:'Saisine, enrôlement y ordonnance de clôture', meta:2.50, hechoS1:1+11/60 },
-    { nombre:'Reglas de competencia material y territorial (Art. 42 y 46 CPC)', meta:2.50, hechoS1:2+1/60 },
-    { nombre:'Interés y cualidad para actuar', meta:1.50, hechoS1:1+13/60 },
-    { nombre:'Référé y medidas de instrucción preventiva (Art. 145)', meta:1.50, hechoS1:0 },
-    { nombre:'Recursos ordinarios (Efecto devolutivo y plazos de apelación)', meta:1.50, hechoS1:0 },
+    { nombre:'Nulidades procesales (Art. 117 CPC)', meta:4.00 },
+    { nombre:'Fins de non-recevoir (Prescripción, cosa juzgada, mediación previa)', meta:2.50 },
+    { nombre:'La Mise en état y poderes del JME (Art. 789 CPC)', meta:4.00 },
+    { nombre:'Saisine, enrôlement y ordonnance de clôture', meta:2.50 },
+    { nombre:'Reglas de competencia material y territorial (Art. 42 y 46 CPC)', meta:2.50 },
+    { nombre:'Interés y cualidad para actuar', meta:1.50 },
+    { nombre:'Référé y medidas de instrucción preventiva (Art. 145)', meta:1.50 },
+    { nombre:'Recursos ordinarios (Efecto devolutivo y plazos de apelación)', meta:1.50 },
   ]},
   { bloque:'3. Droit des Biens', subtemas:[
-    { nombre:'Usucapión inmobiliaria y vicios de la posesión', meta:2.50, hechoS1:2+32/60 },
-    { nombre:'Trastornos anormales de vecindad e empiétement', meta:1.50, hechoS1:2+3/60 },
-    { nombre:'Clasificación de bienes (Muebles/Inmuebles y Frutos/Productos)', meta:1.50, hechoS1:2+34/60 },
-    { nombre:'Estado de enclave y servidumbres de paso (Art. 682 C. civ.)', meta:1.50, hechoS1:1+26/60 },
-    { nombre:'Usufructo (Derechos y obligaciones del usufructuario)', meta:1.50, hechoS1:1+37/60 },
-    { nombre:'Copropiedad de inmuebles edificados (Ley de 1965)', meta:1.50, hechoS1:1+32/60 },
-    { nombre:'Indivisión ordinaria y régimen de administración', meta:1.50, hechoS1:1+26/60 },
+    { nombre:'Usucapión inmobiliaria y vicios de la posesión', meta:2.50 },
+    { nombre:'Trastornos anormales de vecindad e empiétement', meta:1.50 },
+    { nombre:'Clasificación de bienes (Muebles/Inmuebles y Frutos/Productos)', meta:1.50 },
+    { nombre:'Estado de enclave y servidumbres de paso (Art. 682 C. civ.)', meta:1.50 },
+    { nombre:'Usufructo (Derechos y obligaciones del usufructuario)', meta:1.50 },
+    { nombre:'Copropiedad de inmuebles edificados (Ley de 1965)', meta:1.50 },
+    { nombre:'Indivisión ordinaria y régimen de administración', meta:1.50 },
   ]},
   { bloque:'4. Práctica Activa con Casos Reales', subtemas:[
-    { nombre:'Cas pratiques cronometrados (Sujets, 3h c/u)', meta:12.25, hechoS1:6+10/60 },
+    { nombre:'Cas pratiques cronometrados (Sujets, 3h c/u)', meta:12.25 },
   ]},
   { bloque:'5. Méthodologie des Conclusions', subtemas:[
-    { nombre:'Técnica del Silogismo y "Par ces motifs"', meta:4.75, hechoS1:2+52/60 },
-    { nombre:'Estructura formal del escrito civil', meta:3.25, hechoS1:4+32/60 },
+    { nombre:'Técnica del Silogismo y "Par ces motifs"', meta:4.75 },
+    { nombre:'Estructura formal del escrito civil', meta:3.25 },
   ]},
 ].map((b,_,plan)=>{
-  const peso = s => s.meta * Math.max(0.75, 2 - s.hechoS1 / s.meta);
+  const peso = s => s.meta;
   const totalPesos = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+peso(s),0),0);
   return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:peso(s) * HORAS_S2_DROIT_CIVIL / totalPesos })) };
 });
@@ -4493,37 +4490,36 @@ const PLAN_S2_PROCEDURE = [
     'La procédure gracieuse',
   ]},
 ].map(b=>({ bloque:b.bloque, subtemas:b.fiches.map(f=>({ nombre:f, meta:b.horas / b.fiches.length })) }));
-// Droit commercial: misma estructura que el plan de la Sesión 1 (112h30), repartida en
-// las 77h de la Sesión 2 y cargada hacia lo que quedó atrasado en la Sesión 1, igual
-// que Droit civil: peso = meta × (2 − hechoS1/meta), mínimo ×0,75, escalado a 77h.
-// meta = meta de la Sesión 1; hechoS1 = horas estudiadas en la Sesión 1. Los nombres
+// Droit commercial: misma estructura y proporción horaria que el plan de la Sesión 1
+// (112h30), escalada a las 77h de la Sesión 2. meta = meta de la Sesión 1; el .map
+// final las multiplica por 77/112.5 (≈ ×0,68). Los nombres
 // de los subtemas que ya estaban en la Sesión 2 se mantienen para no perder lo registrado.
 const HORAS_S2_DROIT_COMMERCIAL = 77;
 const PLAN_S2_DROIT_COMMERCIAL = [
   { bloque:'1. Droit Commercial Général', subtemas:[
-    { nombre:'Actos de comercio, comerciante y cónyuge', meta:4.50, hechoS1:9+54/60 },
-    { nombre:'Estatuto del Entrepreneur Individuel', meta:4.50, hechoS1:4+44/60 },
-    { nombre:'Operaciones sobre el fondo (Cession/Gage)', meta:5.75, hechoS1:8+44/60 },
-    { nombre:'Arrendamientos Comerciales (Baux) [prioridad alta]', meta:13.50, hechoS1:11+17/60 },
+    { nombre:'Actos de comercio, comerciante y cónyuge', meta:4.50 },
+    { nombre:'Estatuto del Entrepreneur Individuel', meta:4.50 },
+    { nombre:'Operaciones sobre el fondo (Cession/Gage)', meta:5.75 },
+    { nombre:'Arrendamientos Comerciales (Baux) [prioridad alta]', meta:13.50 },
   ]},
   { bloque:'2. Droit des Sociétés', subtemas:[
-    { nombre:"Constitución de sociedades y Reprise d'actes", meta:6.75, hechoS1:3+45/60 },
-    { nombre:'Derechos de socios y Usufructo de acciones', meta:6.75, hechoS1:6+13/60 },
-    { nombre:'Poderes de dirigentes, Responsabilidad y Conventions Réglementées (SARL/SA/SAS) [prioridad alta]', meta:20.25, hechoS1:8+54/60 },
+    { nombre:"Constitución de sociedades y Reprise d'actes", meta:6.75 },
+    { nombre:'Derechos de socios y Usufructo de acciones', meta:6.75 },
+    { nombre:'Poderes de dirigentes, Responsabilidad y Conventions Réglementées (SARL/SA/SAS) [prioridad alta]', meta:20.25 },
   ]},
   { bloque:'3. Entreprises en Difficulté', subtemas:[
-    { nombre:'Alerta, Mandat ad hoc y Conciliación', meta:5.75, hechoS1:2+30/60 },
-    { nombre:"Apertura, Période d'observation y contratos en curso [prioridad alta]", meta:11.25, hechoS1:2+11/60 },
-    { nombre:'Declaración de créditos y Période Suspecte [prioridad alta]', meta:11.25, hechoS1:56/60 },
-    { nombre:'Liquidación Judicial y Sanciones a dirigentes', meta:5.50, hechoS1:35/60 },
+    { nombre:'Alerta, Mandat ad hoc y Conciliación', meta:5.75 },
+    { nombre:"Apertura, Période d'observation y contratos en curso [prioridad alta]", meta:11.25 },
+    { nombre:'Declaración de créditos y Période Suspecte [prioridad alta]', meta:11.25 },
+    { nombre:'Liquidación Judicial y Sanciones a dirigentes', meta:5.50 },
   ]},
   { bloque:'4. Metodología Práctica y Simulación', subtemas:[
-    { nombre:'Metodología del Silogismo y Redacción', meta:2.25, hechoS1:2+23/60 },
-    { nombre:'Resolución de Sujetos de Examen (OB 2026.1) [Práctica Activa]', meta:12.25, hechoS1:9+59/60 },
-    { nombre:'Análisis de Errores y Feedback (Duque Suárez)', meta:2.25, hechoS1:1+26/60 },
+    { nombre:'Metodología del Silogismo y Redacción', meta:2.25 },
+    { nombre:'Resolución de Sujetos de Examen (OB 2026.1) [Práctica Activa]', meta:12.25 },
+    { nombre:'Análisis de Errores y Feedback (Duque Suárez)', meta:2.25 },
   ]},
 ].map((b,_,plan)=>{
-  const peso = s => s.meta * Math.max(0.75, 2 - s.hechoS1 / s.meta);
+  const peso = s => s.meta;
   const totalPesos = plan.reduce((a,x)=>a+x.subtemas.reduce((c,s)=>c+peso(s),0),0);
   return { bloque:b.bloque, subtemas:b.subtemas.map(s=>({ nombre:s.nombre, meta:peso(s) * HORAS_S2_DROIT_COMMERCIAL / totalPesos })) };
 });
